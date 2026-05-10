@@ -1,0 +1,29 @@
+services:
+  poc:
+    container_name: poiint_poc
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      SUPERSET_URL: 'http://poiint_superset:8088'
+      SUPERSET_PUBLIC_URL: '${SUPERSET_PUBLIC_URL}'
+      SUPERSET_ADMIN_USER: admin
+      SUPERSET_ADMIN_PASSWORD: '${SUPERSET_ADMIN_PASSWORD}'
+      SUPERSET_EMBED_ID_1: '${SUPERSET_EMBED_ID_1}'
+      SUPERSET_EMBED_ID_2: '${SUPERSET_EMBED_ID_2}'
+      SUPERSET_EMBED_ID_3: '${SUPERSET_EMBED_ID_3}'
+      SUPERSET_EMBED_ID_4: '${SUPERSET_EMBED_ID_4}'
+      SESSION_SECRET: '${SESSION_SECRET}'
+      DB_HOST: poiint_db
+      DB_PORT: '5432'
+      DB_NAME: db
+      DB_USER: postgres
+      DB_PASSWORD: '${POSTGRES_PASSWORD}'
+    restart: unless-stopped
+    networks:
+      - poiint_net
+
+networks:
+  poiint_net:
+    external: true
+    name: poiint_business_analytics_network

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ client_name }} — Dashboard</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #1a1a2e; color: #fff; font-family: Inter, Arial, sans-serif; display: flex; flex-direction: column; height: 100vh; }
+
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 28px; background: #16213e; border-bottom: 1px solid #2a2a4a;
+      flex-shrink: 0;
+    }
+    header h1 { font-size: 17px; color: #EBF44A; }
+    header .right { display: flex; align-items: center; gap: 16px; }
+    header span { font-size: 13px; color: #aaa; }
+    a.logout { font-size: 13px; color: #ef5350; text-decoration: none; }
+    a.logout:hover { text-decoration: underline; }
+
+    nav.tabs {
+      display: flex; gap: 2px; padding: 0 28px;
+      background: #16213e; border-bottom: 1px solid #2a2a4a;
+      flex-shrink: 0;
+    }
+    nav.tabs button {
+      padding: 10px 20px; background: none; border: none; cursor: pointer;
+      color: #aaa; font-size: 13px; font-family: inherit;
+      border-bottom: 3px solid transparent; transition: color .15s, border-color .15s;
+    }
+    nav.tabs button:hover { color: #fff; }
+    nav.tabs button.active { color: #EBF44A; border-bottom-color: #EBF44A; }
+
+    #superset-container { flex: 1; position: relative; overflow: hidden; }
+    #superset-container iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; }
+
+    .spinner {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      color: #aaa; font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Poiint BI</h1>
+    <div class="right">
+      <span>{{ client_name }}</span>
+      <a class="logout" href="/logout">Odhlásiť</a>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    {% for tab in dashboards %}
+    <button class="tab{% if loop.first %} active{% endif %}"
+            data-embed-id="{{ tab.embed_id }}">
+      {{ tab.label }}
+    </button>
+    {% endfor %}
+  </nav>
+
+  <div id="superset-container">
+    <div class="spinner">Načítavanie…</div>
+  </div>
+
+  <script>
+    const SUPERSET_URL = "{{ superset_url }}";
+    const GUEST_TOKEN  = "{{ guest_token }}";
+
+    let currentEmbedId = null;
+    let sdkReady = false;
+    let sdkQueue = [];
+
+    function withSdk(fn) {
+      if (sdkReady) { fn(); return; }
+      sdkQueue.push(fn);
+      if (sdkQueue.length > 1) return;
+      const s = document.createElement('script');
+      s.src = '/static/embedded-sdk.js';
+      s.onload = () => {
+        sdkReady = true;
+        sdkQueue.forEach(f => f());
+        sdkQueue = [];
+      };
+      s.onerror = () => console.error('[POC] Failed to load SDK');
+      document.head.appendChild(s);
+    }
+
+    function loadTab(embedId) {
+      if (embedId === currentEmbedId) return;
+      currentEmbedId = embedId;
+
+      const container = document.getElementById('superset-container');
+      container.innerHTML = '<div class="spinner">Načítavanie…</div>';
+
+      withSdk(() => {
+        supersetEmbeddedSdk.embedDashboard({
+          id: embedId,
+          supersetDomain: SUPERSET_URL,
+          mountPoint: container,
+          fetchGuestToken: () => Promise.resolve(GUEST_TOKEN),
+          dashboardUiConfig: {
+            hideTitle: true,
+            hideChartControls: false,
+            filters: { visible: true, expanded: false },
+          },
+        }).catch(err => console.error('[POC] embedDashboard error:', err));
+      });
+    }
+
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        loadTab(btn.dataset.embedId);
+      });
+    });
+
+    // Load first tab immediately
+    const firstTab = document.querySelector('.tab');
+    if (firstTab) loadTab(firstTab.dataset.embedId);
+  </script>
+</body>
+</html>

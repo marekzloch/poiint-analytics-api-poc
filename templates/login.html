@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <title>Poiint BI — Login</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #1a1a2e; color: #fff; font-family: Inter, Arial, sans-serif;
+           display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+    .card { background: #16213e; border-radius: 12px; padding: 40px; width: 360px; }
+    h1 { font-size: 22px; margin-bottom: 8px; color: #D4E157; }
+    p.sub { color: #aaa; font-size: 13px; margin-bottom: 28px; }
+    label { display: block; font-size: 13px; color: #ccc; margin-bottom: 6px; }
+    input { width: 100%; padding: 10px 14px; border-radius: 8px; border: 1px solid #2a2a4a;
+            background: #1a1a2e; color: #fff; font-size: 14px; margin-bottom: 18px; }
+    input:focus { outline: none; border-color: #D4E157; }
+    button { width: 100%; padding: 12px; background: #D4E157; color: #1a1a2e;
+             border: none; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; }
+    button:hover { background: #c6d44f; }
+    .error { background: #3a1a1a; border: 1px solid #ef5350; border-radius: 8px;
+             padding: 10px 14px; margin-bottom: 18px; font-size: 13px; color: #ef5350; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Poiint BI</h1>
+    <p class="sub">Prihláste sa pre zobrazenie dashboardu</p>
+    {% if error %}
+    <div class="error">{{ error }}</div>
+    {% endif %}
+    <form method="post" action="/login">
+      <label for="username">Používateľ</label>
+      <input id="username" name="username" type="text" placeholder="novum" autocomplete="username" required>
+      <label for="password">Heslo</label>
+      <input id="password" name="password" type="password" placeholder="••••••••" autocomplete="current-password" required>
+      <button type="submit">Prihlásiť sa</button>
+    </form>
+  </div>
+</body>
+</html>
